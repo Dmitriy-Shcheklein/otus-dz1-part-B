@@ -1,0 +1,575 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "Dialog Service Proxy API",
+		"description": "Postman collection demonstrating that old API endpoints work but are now served by the new dialog-service microservice through proxy",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health Checks",
+			"item": [
+				{
+					"name": "Monolith App Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_monolith}}/health",
+							"host": [
+								"{{base_url_monolith}}"
+							],
+							"path": [
+								"health"
+							]
+						},
+						"description": "Check if monolith app is running"
+					},
+					"response": []
+				},
+				{
+					"name": "Dialog Service Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_dialog}}/health",
+							"host": [
+								"{{base_url_dialog}}"
+							],
+							"path": [
+								"health"
+							]
+						},
+						"description": "Check if dialog service is running directly"
+					},
+					"response": []
+				}
+			],
+			"description": "Health check endpoints for both services"
+		},
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"first_name\": \"John\",\n  \"second_name\": \"Doe\",\n  \"birthdate\": \"1990-01-15\",\n  \"biography\": \"Software developer\",\n  \"city\": \"Moscow\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_monolith}}/register",
+							"host": [
+								"{{base_url_monolith}}"
+							],
+							"path": [
+								"register"
+							]
+						},
+						"description": "Register a new user to get JWT token"
+					},
+					"response": []
+				},
+				{
+					"name": "Login User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"{{user_id}}\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_monolith}}/login",
+							"host": [
+								"{{base_url_monolith}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"description": "Login user and get JWT token"
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints to get JWT tokens"
+		},
+		{
+			"name": "Dialog API - Through Monolith Proxy",
+			"item": [
+				{
+					"name": "Send Message (Proxy)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"Hello! This message is sent through monolith proxy to dialog-service\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_monolith}}/dialog/{{target_user_id}}/send",
+							"host": [
+								"{{base_url_monolith}}"
+							],
+							"path": [
+								"dialog",
+								"{{target_user_id}}",
+								"send"
+							]
+						},
+						"description": "Send message through monolith app proxy to dialog-service"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Dialog Messages (Proxy)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url_monolith}}/dialog/{{target_user_id}}/list?limit=20&offset=0",
+							"host": [
+								"{{base_url_monolith}}"
+							],
+							"path": [
+								"dialog",
+								"{{target_user_id}}",
+								"list"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "20"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						},
+						"description": "Get dialog messages through monolith app proxy"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Dialog List (Proxy)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url_monolith}}/dialog/list?limit=10&offset=0",
+							"host": [
+								"{{base_url_monolith}}"
+							],
+							"path": [
+								"dialog",
+								"list"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "10"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						},
+						"description": "Get list of all dialogs through monolith app proxy"
+					},
+					"response": []
+				}
+			],
+			"description": "Dialog API endpoints accessed through monolith app proxy (old API, new microservice)"
+		},
+		{
+			"name": "Dialog API - Direct to Microservice",
+			"item": [
+				{
+					"name": "Send Message (Direct)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"Hello! This message is sent directly to dialog-service\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_dialog}}/dialog/{{target_user_id}}/send",
+							"host": [
+								"{{base_url_dialog}}"
+							],
+							"path": [
+								"dialog",
+								"{{target_user_id}}",
+								"send"
+							]
+						},
+						"description": "Send message directly to dialog-service (bypassing proxy)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Dialog Messages (Direct)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url_dialog}}/dialog/{{target_user_id}}/list?limit=20&offset=0",
+							"host": [
+								"{{base_url_dialog}}"
+							],
+							"path": [
+								"dialog",
+								"{{target_user_id}}",
+								"list"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "20"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						},
+						"description": "Get dialog messages directly from dialog-service"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Dialog List (Direct)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url_dialog}}/dialog/list?limit=10&offset=0",
+							"host": [
+								"{{base_url_dialog}}"
+							],
+							"path": [
+								"dialog",
+								"list"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "10"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						},
+						"description": "Get list of all dialogs directly from dialog-service"
+					},
+					"response": []
+				}
+			],
+			"description": "Dialog API endpoints accessed directly to dialog-service microservice"
+		},
+		{
+			"name": "Error Handling Tests",
+			"item": [
+				{
+					"name": "Invalid JWT Token (Proxy)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer invalid_token"
+							}
+						],
+						"url": {
+							"raw": "{{base_url_monolith}}/dialog/list",
+							"host": [
+								"{{base_url_monolith}}"
+							],
+							"path": [
+								"dialog",
+								"list"
+							]
+						},
+						"description": "Test error handling with invalid JWT token through proxy"
+					},
+					"response": []
+				},
+				{
+					"name": "Missing Authorization (Proxy)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_monolith}}/dialog/list",
+							"host": [
+								"{{base_url_monolith}}"
+							],
+							"path": [
+								"dialog",
+								"list"
+							]
+						},
+						"description": "Test error handling with missing authorization header through proxy"
+					},
+					"response": []
+				},
+				{
+					"name": "Invalid User ID Format (Proxy)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"Test message\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_monolith}}/dialog/invalid-user-id/send",
+							"host": [
+								"{{base_url_monolith}}"
+							],
+							"path": [
+								"dialog",
+								"invalid-user-id",
+								"send"
+							]
+						},
+						"description": "Test error handling with invalid user ID format through proxy"
+					},
+					"response": []
+				},
+				{
+					"name": "Empty Message Text (Proxy)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_monolith}}/dialog/{{target_user_id}}/send",
+							"host": [
+								"{{base_url_monolith}}"
+							],
+							"path": [
+								"dialog",
+								"{{target_user_id}}",
+								"send"
+							]
+						},
+						"description": "Test error handling with empty message text through proxy"
+					},
+					"response": []
+				}
+			],
+			"description": "Error handling tests to demonstrate proper validation and error responses"
+		},
+		{
+			"name": "Performance Comparison",
+			"item": [
+				{
+					"name": "Proxy vs Direct - Send Message",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"Performance test message - proxy route\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_monolith}}/dialog/{{target_user_id}}/send",
+							"host": [
+								"{{base_url_monolith}}"
+							],
+							"path": [
+								"dialog",
+								"{{target_user_id}}",
+								"send"
+							]
+						},
+						"description": "Test performance through proxy (monolith → dialog-service)"
+					},
+					"response": []
+				},
+				{
+					"name": "Direct - Send Message",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"Performance test message - direct route\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_dialog}}/dialog/{{target_user_id}}/send",
+							"host": [
+								"{{base_url_dialog}}"
+							],
+							"path": [
+								"dialog",
+								"{{target_user_id}}",
+								"send"
+							]
+						},
+						"description": "Test performance directly to dialog-service"
+					},
+					"response": []
+				}
+			],
+			"description": "Performance comparison between proxy and direct access"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Auto-generate test user ID if not set",
+					"if (!pm.environment.get('target_user_id')) {",
+					"    pm.environment.set('target_user_id', '550e8400-e29b-41d4-a716-446655440002');",
+					"}"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Extract JWT token from login response",
+					"if (pm.response.code === 200 && pm.response.json().token) {",
+					"    pm.environment.set('jwt_token', pm.response.json().token);",
+					"    console.log('JWT token saved to environment');",
+					"}",
+					"",
+					"// Extract user ID from register response",
+					"if (pm.response.code === 201 && pm.response.json().user_id) {",
+					"    pm.environment.set('user_id', pm.response.json().user_id);",
+					"    console.log('User ID saved to environment');",
+					"}"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url_monolith",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "base_url_dialog",
+			"value": "http://localhost:3001",
+			"type": "string"
+		},
+		{
+			"key": "jwt_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "target_user_id",
+			"value": "550e8400-e29b-41d4-a716-446655440002",
+			"type": "string"
+		}
+	]
+}

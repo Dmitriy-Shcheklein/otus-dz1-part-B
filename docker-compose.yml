@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  postgres-monolith:
+    image: postgres:15-alpine
+    container_name: postgres_monolith
+    environment:
+      POSTGRES_DB: monolith_app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_monolith_data:/var/lib/postgresql/data
+      - ./monolith-app/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app_network
+
+  postgres-dialog:
+    image: postgres:15-alpine
+    container_name: postgres_dialog
+    environment:
+      POSTGRES_DB: dialog_service
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_dialog_data:/var/lib/postgresql/data
+      - ./dialog-service/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app_network
+
+  dialog-service:
+    build: ./dialog-service
+    container_name: dialog_service
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=postgres-dialog
+      - DB_PORT=5432
+      - DB_NAME=dialog_service
+      - DB_USER=postgres
+      - DB_PASSWORD=password
+      - PORT=3001
+      - JWT_SECRET=your-secret-key-here
+      - LOG_LEVEL=info
+    depends_on:
+      postgres-dialog:
+        condition: service_healthy
+    volumes:
+      - ./dialog-service/logs:/app/logs
+    networks:
+      - app_network
+    restart: unless-stopped
+
+  monolith-app:
+    build: ./monolith-app
+    container_name: monolith_app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=postgres-monolith
+      - DB_PORT=5432
+      - DB_NAME=monolith_app
+      - DB_USER=postgres
+      - DB_PASSWORD=password
+      - PORT=3000
+      - JWT_SECRET=your-secret-key-here
+      - DIALOG_SERVICE_URL=http://dialog-service:3001
+      - DIALOG_SERVICE_TIMEOUT=5000
+    depends_on:
+      postgres-monolith:
+        condition: service_healthy
+      dialog-service:
+        condition: service_started
+    networks:
+      - app_network
+    restart: unless-stopped
+
+volumes:
+  postgres_monolith_data:
+  postgres_dialog_data:
+
+networks:
+  app_network:
+    driver: bridge

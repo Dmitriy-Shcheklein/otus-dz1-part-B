@@ -1,0 +1,598 @@
+{
+	"info": {
+		"_postman_id": "otus-highload-api-collection",
+		"name": "OTUS Highload API",
+		"description": "Коллекция для тестирования API социальной сети OTUS Highload Architect",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/health",
+					"host": ["{{base_url}}"],
+					"path": ["health"]
+				},
+				"description": "Проверка состояния сервиса"
+			},
+			"response": []
+		},
+		{
+			"name": "User Management",
+			"item": [
+				{
+					"name": "Register User 1 (Ivan)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"first_name\": \"Ivan\",\n  \"second_name\": \"Ivanov\",\n  \"birthdate\": \"1990-01-01\",\n  \"biography\": \"Test user 1\",\n  \"city\": \"Moscow\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/user/register",
+							"host": ["{{base_url}}"],
+							"path": ["user", "register"]
+						},
+						"description": "Регистрация первого пользователя"
+					},
+					"response": []
+				},
+				{
+					"name": "Register User 2 (Petr)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"first_name\": \"Petr\",\n  \"second_name\": \"Petrov\",\n  \"birthdate\": \"1985-05-15\",\n  \"biography\": \"Test user 2\",\n  \"city\": \"SPb\",\n  \"password\": \"password456\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/user/register",
+							"host": ["{{base_url}}"],
+							"path": ["user", "register"]
+						},
+						"description": "Регистрация второго пользователя"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/user/get/{{user1_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["user", "get", "{{user1_id}}"]
+						},
+						"description": "Получение информации о пользователе по ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Users",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/user/search?first_name=Ivan&last_name=Ivanov",
+							"host": ["{{base_url}}"],
+							"path": ["user", "search"],
+							"query": [
+								{
+									"key": "first_name",
+									"value": "Ivan"
+								},
+								{
+									"key": "last_name",
+									"value": "Ivanov"
+								}
+							]
+						},
+						"description": "Поиск пользователей по имени и фамилии"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Login User 1 (Ivan)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('user1_token', response.token);",
+									"    pm.environment.set('user1_id', '{{user1_id}}');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"{{user1_id}}\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": ["{{base_url}}"],
+							"path": ["login"]
+						},
+						"description": "Вход в систему для первого пользователя"
+					},
+					"response": []
+				},
+				{
+					"name": "Login User 2 (Petr)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('user2_token', response.token);",
+									"    pm.environment.set('user2_id', '{{user2_id}}');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"{{user2_id}}\",\n  \"password\": \"password456\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": ["{{base_url}}"],
+							"path": ["login"]
+						},
+						"description": "Вход в систему для второго пользователя"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Posts",
+			"item": [
+				{
+					"name": "Create Post",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user1_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"Hello world! This is my first post.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/post/create",
+							"host": ["{{base_url}}"],
+							"path": ["post", "create"]
+						},
+						"description": "Создание нового поста"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Post by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/post/get/{{post_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["post", "get", "{{post_id}}"]
+						},
+						"description": "Получение поста по ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Post",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user1_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"{{post_id}}\",\n  \"text\": \"Updated post content!\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/post/update",
+							"host": ["{{base_url}}"],
+							"path": ["post", "update"]
+						},
+						"description": "Обновление поста"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Post",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user1_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/post/delete/{{post_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["post", "delete", "{{post_id}}"]
+						},
+						"description": "Удаление поста"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Dialog Messages",
+			"item": [
+				{
+					"name": "Send Message (Ivan to Petr)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user1_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"Hello Petr! How are you doing?\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/dialog/{{user2_id}}/send",
+							"host": ["{{base_url}}"],
+							"path": ["dialog", "{{user2_id}}", "send"]
+						},
+						"description": "Отправка сообщения от Ivan к Petr"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Message (Petr to Ivan)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user2_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"Hi Ivan! I am doing great, thanks for asking!\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/dialog/{{user1_id}}/send",
+							"host": ["{{base_url}}"],
+							"path": ["dialog", "{{user1_id}}", "send"]
+						},
+						"description": "Отправка ответного сообщения от Petr к Ivan"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Dialog (Petr's view)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user2_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/dialog/{{user1_id}}/list",
+							"host": ["{{base_url}}"],
+							"path": ["dialog", "{{user1_id}}", "list"]
+						},
+						"description": "Получение диалога между Petr и Ivan (с точки зрения Petr)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Dialog (Ivan's view)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user1_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/dialog/{{user2_id}}/list",
+							"host": ["{{base_url}}"],
+							"path": ["dialog", "{{user2_id}}", "list"]
+						},
+						"description": "Получение диалога между Ivan и Petr (с точки зрения Ivan)"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Message with Cyrillic",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user1_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"Привет! Как дела?\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/dialog/{{user2_id}}/send",
+							"host": ["{{base_url}}"],
+							"path": ["dialog", "{{user2_id}}", "send"]
+						},
+						"description": "Отправка сообщения с кириллицей"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Long Message",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user2_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"This is a very long message to test the maximum length validation. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/dialog/{{user1_id}}/send",
+							"host": ["{{base_url}}"],
+							"path": ["dialog", "{{user1_id}}", "send"]
+						},
+						"description": "Отправка длинного сообщения для тестирования валидации"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Error Testing",
+			"item": [
+				{
+					"name": "Send Message Without Auth",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"This should fail\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/dialog/{{user2_id}}/send",
+							"host": ["{{base_url}}"],
+							"path": ["dialog", "{{user2_id}}", "send"]
+						},
+						"description": "Попытка отправить сообщение без авторизации"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Message to Non-existent User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user1_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"This should fail\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/dialog/00000000-0000-0000-0000-000000000000/send",
+							"host": ["{{base_url}}"],
+							"path": ["dialog", "00000000-0000-0000-0000-000000000000", "send"]
+						},
+						"description": "Попытка отправить сообщение несуществующему пользователю"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Empty Message",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user1_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/dialog/{{user2_id}}/send",
+							"host": ["{{base_url}}"],
+							"path": ["dialog", "{{user2_id}}", "send"]
+						},
+						"description": "Попытка отправить пустое сообщение"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Message to Self",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user1_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"Talking to myself\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/dialog/{{user1_id}}/send",
+							"host": ["{{base_url}}"],
+							"path": ["dialog", "{{user1_id}}", "send"]
+						},
+						"description": "Попытка отправить сообщение самому себе"
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "user1_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user2_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user1_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user2_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "post_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
